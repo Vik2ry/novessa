@@ -1,32 +1,35 @@
-"use client";
-
-import { ArrowRight, Building2, CreditCard, Landmark, WalletCards } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Building2, CreditCard, Landmark, QrCode, Smartphone } from "lucide-react";
 
 const methods = [
   {
     id: "card",
     label: "Credit or Debit Card",
-    detail: "Visa, Mastercard, and Verve through Paystack.",
+    detail: "Visa, Mastercard, Verve, and American Express.",
     icon: CreditCard
   },
   {
-    id: "bank",
+    id: "bank_transfer",
     label: "Bank Transfer",
-    detail: "Direct transfer using your secure donation reference.",
+    detail: "Get a dedicated account number and transfer from any Nigerian bank.",
     icon: Landmark
   },
   {
-    id: "wallet",
-    label: "Digital Wallet",
-    detail: "Compatible methods available within the Paystack flow.",
-    icon: WalletCards
+    id: "bank",
+    label: "Pay with Bank",
+    detail: "Pay directly from your bank account in a few taps.",
+    icon: Building2
   },
   {
-    id: "corporate",
-    label: "Corporate Payment",
-    detail: "Best for organizations processing larger gifts.",
-    icon: Building2
+    id: "ussd",
+    label: "USSD",
+    detail: "Dial the short code from the phone linked to your bank account.",
+    icon: Smartphone
+  },
+  {
+    id: "qr",
+    label: "QR Code",
+    detail: "Scan with your banking app to complete the payment.",
+    icon: QrCode
   }
 ] as const;
 
@@ -39,27 +42,20 @@ export function DonationPaymentSelector({
   summaryLine: string;
   impactLine: string;
 }) {
-  const [method, setMethod] = useState<(typeof methods)[number]["id"]>("card");
-
   return (
     <div className="paymentFlowGrid">
       <section className="panel">
         <div className="sectionCopy">
           <p className="eyebrow">Donation Flow</p>
           <h1>Select Payment Method</h1>
-          <p>Choose your preferred route to complete a secure donation.</p>
+          <p>Every Paystack payment option is available - pick the one you prefer on the secure checkout.</p>
         </div>
 
         <div className="paymentMethodList">
           {methods.map((item) => {
             const Icon = item.icon;
             return (
-              <button
-                className={method === item.id ? "paymentMethod active" : "paymentMethod"}
-                key={item.id}
-                onClick={() => setMethod(item.id)}
-                type="button"
-              >
+              <div className="paymentMethod" key={item.id}>
                 <div className="paymentMethodIcon">
                   <Icon size={18} />
                 </div>
@@ -67,7 +63,7 @@ export function DonationPaymentSelector({
                   <strong>{item.label}</strong>
                   <p>{item.detail}</p>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -88,7 +84,7 @@ export function DonationPaymentSelector({
         <a className="button buttonPrimary buttonFull" href={checkoutUrl}>
           Continue to Payment <ArrowRight size={16} />
         </a>
-        <p className="formMeta">Your secure checkout is processed by Paystack using an encrypted session.</p>
+        <p className="formMeta">Your secure checkout is processed by Paystack, where you choose and confirm your payment method.</p>
       </aside>
     </div>
   );

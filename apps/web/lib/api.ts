@@ -64,6 +64,7 @@ export type DashboardPayload = {
 
 export type ContactPayload = {
   phone: string;
+  whatsapp: string;
   email: string;
   address: string;
   whatsappLabel: string;
@@ -190,6 +191,7 @@ export const fallbackSite: SitePayload = {
   ],
   contact: {
     phone: "+234 907 555 0144",
+    whatsapp: "+234 702 559 4783",
     email: "hello@novessafoundation.org.ng",
     address: "Osun, Nigeria",
     whatsappLabel: "Live support available 9AM - 5PM WAT",

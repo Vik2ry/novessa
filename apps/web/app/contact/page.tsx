@@ -53,7 +53,7 @@ export default async function ContactPage() {
                 </article>
                 <a
                   className="contactCard whatsappCard"
-                  href={`https://wa.me/${site.contact.phone.replace(/\D/g, "")}`}
+                  href={`https://wa.me/${(site.contact.whatsapp || site.contact.phone).replace(/\D/g, "")}`}
                   rel="noreferrer"
                   target="_blank"
                 >

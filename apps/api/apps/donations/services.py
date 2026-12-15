@@ -27,6 +27,7 @@ def initialize_paystack_checkout(donation: Donation) -> str:
             "currency": donation.currency,
             "reference": donation.reference,
             "callback_url": callback_url,
+            "channels": settings.PAYSTACK_CHANNELS,
             "metadata": {
                 "donor_name": donation.donor_name,
                 "campaign_slug": donation.campaign_slug,

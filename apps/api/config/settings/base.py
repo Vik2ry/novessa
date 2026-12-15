@@ -106,6 +106,14 @@ PAYSTACK_PUBLIC_KEY = env("PAYSTACK_PUBLIC_KEY", default="")
 PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY", default="")
 PAYSTACK_BASE_URL = env("PAYSTACK_BASE_URL", default="https://api.paystack.co")
 
+# Every payment channel Paystack supports. Whatever the account has enabled is
+# what the donor sees on the hosted checkout - so bank transfer, USSD, QR, and
+# the rest are all offered without further code changes.
+PAYSTACK_CHANNELS = env.list(
+    "PAYSTACK_CHANNELS",
+    default=["card", "bank", "bank_transfer", "ussd", "qr", "mobile_money", "eft"],
+)
+
 MAILGUN_API_KEY = env("MAILGUN_API_KEY", default="")
 MAILGUN_DOMAIN = env("MAILGUN_DOMAIN", default="")
 MAILGUN_BASE_URL = env("MAILGUN_BASE_URL", default="https://api.mailgun.net/v3")
