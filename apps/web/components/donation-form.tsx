@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, ShieldCheck } from "lucide-react";
+import { Heart, Repeat2, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { postJson, type DonationTier } from "@/lib/api";
@@ -14,24 +14,30 @@ const frequencies = ["One-time", "Monthly"] as const;
 
 export function DonationForm({
   tiers,
-  campaignSlug
+  campaignSlug,
+  defaultFrequency = "One-time",
+  defaultAmount
 }: {
   tiers: DonationTier[];
   campaignSlug: string;
+  defaultFrequency?: (typeof frequencies)[number];
+  defaultAmount?: number;
 }) {
   const router = useRouter();
-  const [amount, setAmount] = useState<number>(tiers[1]?.amount ?? tiers[0]?.amount ?? 15000);
+  const [amount, setAmount] = useState<number>(defaultAmount ?? tiers[1]?.amount ?? tiers[0]?.amount ?? 15000);
   const [customAmount, setCustomAmount] = useState("");
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
   const [currency, setCurrency] = useState("NGN");
-  const [frequency, setFrequency] = useState<(typeof frequencies)[number]>("One-time");
+  const [frequency, setFrequency] = useState<(typeof frequencies)[number]>(defaultFrequency);
   const [status, setStatus] = useState("");
 
   const selectedAmount = useMemo(() => {
     const custom = Number(customAmount);
     return custom > 0 ? custom : amount;
   }, [amount, customAmount]);
+
+  const isMonthly = frequency === "Monthly";
 
   const impactText =
     tiers.find((tier) => tier.amount === amount)?.impact ?? `${selectedAmount.toLocaleString()} toward practical support.`;
@@ -46,6 +52,7 @@ export function DonationForm({
         currency,
         campaignSlug,
         provider: "paystack",
+        frequency: isMonthly ? "monthly" : "one_time",
         metadata: {
           frequency,
           customAmount: customAmount || null,
@@ -99,6 +106,16 @@ export function DonationForm({
           ))}
         </div>
 
+        {isMonthly ? (
+          <p className="formMeta">
+            <Repeat2 size={14} /> You will be charged{" "}
+            <strong>
+              {currency} {selectedAmount.toLocaleString()}
+            </strong>{" "}
+            every month until you cancel. Paystack manages the recurring charges for you.
+          </p>
+        ) : null}
+
         <div className="formGrid twoUp">
           <div className="field">
             <label htmlFor="currency">Currency</label>
@@ -140,7 +157,8 @@ export function DonationForm({
         <div className="impactNote">
           <Heart size={18} />
           <span>
-            Your <strong>N{selectedAmount.toLocaleString()}</strong> gift helps us {impactText.toLowerCase()}.
+            Your <strong>N{selectedAmount.toLocaleString()}</strong> {isMonthly ? "monthly gift" : "gift"} helps us{" "}
+            {impactText.toLowerCase()}.
           </span>
         </div>
 
@@ -170,7 +188,7 @@ export function DonationForm({
             )}
           </p>
           <button className="button buttonPrimary" type="submit">
-            Continue to Payment
+            {isMonthly ? "Start Monthly Gift" : "Continue to Payment"}
           </button>
         </div>
       </form>

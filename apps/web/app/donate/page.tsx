@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle2, LockKeyhole, Repeat2 } from "lucide-react";
 import { DonationForm } from "@/components/donation-form";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
@@ -25,7 +26,21 @@ const bankAccounts = [
   { bank: "Zenith Bank", currency: "Naira", number: "1313379717" }
 ];
 
-export default async function DonatePage() {
+type SearchProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function getValue(value: string | string[] | undefined, fallback = "") {
+  return Array.isArray(value) ? value[0] ?? fallback : value ?? fallback;
+}
+
+export default async function DonatePage({ searchParams }: SearchProps) {
+  const params = await searchParams;
+  const frequencyParam = getValue(params.frequency);
+  const amountParam = Number(getValue(params.amount));
+  const defaultFrequency = frequencyParam === "Monthly" ? "Monthly" : "One-time";
+  const defaultAmount = amountParam > 0 ? amountParam : undefined;
+
   const site = await getSitePayload();
   const campaign = site.campaigns[0];
   const monthlyPlans = (campaign?.metadata.monthlyPlans as
@@ -58,9 +73,14 @@ export default async function DonatePage() {
           </div>
         </section>
 
-        <section className="section donateZone">
+        <section className="section donateZone" id="give">
           <div className="container">
-            <DonationForm campaignSlug={campaign?.slug ?? "general"} tiers={site.donationTiers} />
+            <DonationForm
+              campaignSlug={campaign?.slug ?? "general"}
+              tiers={site.donationTiers}
+              defaultFrequency={defaultFrequency}
+              defaultAmount={defaultAmount}
+            />
           </div>
         </section>
 
@@ -90,15 +110,23 @@ export default async function DonatePage() {
           <div className="container">
             <div className="sectionHeader centered">
               <h2>Become a Monthly Hero</h2>
-              <p>Consistent support helps us sustain long-term care, scholarships, and community-led follow-up.</p>
+              <p>
+                Set up a recurring gift and Paystack charges it automatically every month. Consistent support helps us
+                sustain long-term care, scholarships, and community-led follow-up.
+              </p>
             </div>
             <div className="infoGrid threeUp">
               {monthlyPlans.map((plan) => (
-                <article className="planCard" key={plan.name}>
+                <Link
+                  className="planCard"
+                  href={`/donate?frequency=Monthly&amount=${plan.amount}#give`}
+                  key={plan.name}
+                >
                   <p className="eyebrow">{plan.name}</p>
                   <h3>N{plan.amount.toLocaleString()} / mo</h3>
                   <p>{plan.description}</p>
-                </article>
+                  <span className="button buttonPrimary">Start Monthly Gift</span>
+                </Link>
               ))}
             </div>
           </div>

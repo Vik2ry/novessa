@@ -5,7 +5,21 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.donations.models import Donation
-from apps.donations.services import apply_paystack_event, initialize_paystack_checkout
+from apps.donations.services import PaymentError, apply_paystack_event, initialize_paystack_checkout
+
+_FREQUENCY_ALIASES = {
+    "monthly": Donation.Frequency.MONTHLY,
+    "month": Donation.Frequency.MONTHLY,
+    "one_time": Donation.Frequency.ONE_TIME,
+    "one-time": Donation.Frequency.ONE_TIME,
+    "onetime": Donation.Frequency.ONE_TIME,
+    "single": Donation.Frequency.ONE_TIME,
+}
+
+
+def resolve_frequency(payload: dict) -> str:
+    raw = payload.get("frequency") or (payload.get("metadata") or {}).get("frequency") or ""
+    return _FREQUENCY_ALIASES.get(str(raw).strip().lower(), Donation.Frequency.ONE_TIME)
 
 
 def serialize_donation(donation: Donation) -> dict:
@@ -20,6 +34,8 @@ def serialize_donation(donation: Donation) -> dict:
         "currency": donation.currency,
         "campaignSlug": donation.campaign_slug,
         "status": donation.status,
+        "frequency": donation.frequency,
+        "isRecurring": donation.is_recurring,
         "checkoutUrl": donation.checkout_url,
         "createdAt": donation.created_at.isoformat(),
     }
@@ -36,9 +52,15 @@ def create_donation(request: HttpRequest):
         amount_minor=int(payload["amountMinor"]),
         currency=payload.get("currency", "NGN"),
         campaign_slug=payload.get("campaignSlug") or "general",
+        frequency=resolve_frequency(payload),
         metadata=payload.get("metadata", {}),
     )
-    donation.checkout_url = initialize_paystack_checkout(donation)
+    try:
+        donation.checkout_url = initialize_paystack_checkout(donation)
+    except PaymentError as error:
+        donation.status = Donation.Status.FAILED
+        donation.save(update_fields=["status"])
+        return JsonResponse({"status": "error", "message": str(error)}, status=400)
     donation.save(update_fields=["checkout_url"])
     return JsonResponse(serialize_donation(donation), status=201)
 
