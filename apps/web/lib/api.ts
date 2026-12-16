@@ -218,6 +218,12 @@ export const fallbackSite: SitePayload = {
       { month: "Apr", value: 42 },
       { month: "May", value: 58 },
       { month: "Jun", value: 67 },
+      { month: "Jul", value: 71 },
+      { month: "Aug", value: 76 },
+      { month: "Sep", value: 81 },
+      { month: "Oct", value: 86 },
+      { month: "Nov", value: 92 },
+      { month: "Dec", value: 98 },
     ],
     regions: [
       { label: "Lagos", value: 36 },

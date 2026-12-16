@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const site = await getSitePayload();
+  const whatsappNumber = site.contact.whatsapp || site.contact.phone;
 
   return (
     <>
@@ -53,13 +54,14 @@ export default async function ContactPage() {
                 </article>
                 <a
                   className="contactCard whatsappCard"
-                  href={`https://wa.me/${(site.contact.whatsapp || site.contact.phone).replace(/\D/g, "")}`}
+                  href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}`}
                   rel="noreferrer"
                   target="_blank"
                 >
                   <MessageCircle size={20} />
                   <div>
                     <h3>WhatsApp Us</h3>
+                    <p>{whatsappNumber}</p>
                     <p>{site.contact.whatsappLabel}</p>
                   </div>
                 </a>
