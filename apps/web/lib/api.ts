@@ -212,12 +212,6 @@ export const fallbackSite: SitePayload = {
       { label: "Locations Reached", value: "56 Villages" },
     ],
     growth: [
-      { month: "Jan", value: 22 },
-      { month: "Feb", value: 31 },
-      { month: "Mar", value: 44 },
-      { month: "Apr", value: 42 },
-      { month: "May", value: 58 },
-      { month: "Jun", value: 67 },
       { month: "Jul", value: 71 },
       { month: "Aug", value: 76 },
       { month: "Sep", value: 81 },

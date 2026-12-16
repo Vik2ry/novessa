@@ -2,15 +2,8 @@ from django.db import migrations
 
 WHATSAPP_NUMBER = "+234 702 559 4783"
 
-# Second-half-of-year donation growth, completing the January-December series
-# shown on the impact dashboard graph.
+# Second-half-of-year donation growth shown on the impact dashboard graph.
 GROWTH = [
-    {"month": "Jan", "value": 22},
-    {"month": "Feb", "value": 31},
-    {"month": "Mar", "value": 44},
-    {"month": "Apr", "value": 42},
-    {"month": "May", "value": 58},
-    {"month": "Jun", "value": 67},
     {"month": "Jul", "value": 71},
     {"month": "Aug", "value": 76},
     {"month": "Sep", "value": 81},

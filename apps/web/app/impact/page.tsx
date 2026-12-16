@@ -20,9 +20,13 @@ export const metadata: Metadata = {
   }
 };
 
+const SECOND_HALF_MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export default async function ImpactPage() {
   const site = await getSitePayload();
-  const maxGrowth = Math.max(...site.dashboard.growth.map((point) => point.value));
+  // Only the July-December half of the year is shown on the graph.
+  const growth = site.dashboard.growth.filter((point) => SECOND_HALF_MONTHS.includes(point.month));
+  const maxGrowth = Math.max(1, ...growth.map((point) => point.value));
 
   return (
     <>
@@ -57,7 +61,7 @@ export default async function ImpactPage() {
                   <h2>Donation Growth</h2>
                 </div>
                 <div className="barChart">
-                  {site.dashboard.growth.map((point) => (
+                  {growth.map((point) => (
                     <div className="barChartItem" key={point.month}>
                       <div className="barChartTrack">
                         <div className="barChartFill" style={{ height: `${(point.value / maxGrowth) * 100}%` }} />
